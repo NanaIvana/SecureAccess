@@ -1,7 +1,7 @@
 // Coquille de l'application : barre latérale selon l'espace (client ou console) et le rôle.
 import {
   Activity, Bell, BellRing, FileText, Gauge, History, Lock, LogOut, Menu, ScrollText, ShieldCheck,
-  SlidersHorizontal, UserRound, Users,
+  Settings, SlidersHorizontal, UserRound, Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
@@ -10,18 +10,14 @@ import { useAuth } from "../context/AuthContext";
 import { ROLES } from "../lib/labels";
 
 function Logo() {
-  return (
-    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4f46e5" /><stop offset="1" stopColor="#0d9488" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9" fill="url(#lg)" />
-      <path d="M16 6l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V9l8-3z" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />
-      <circle cx="16" cy="15" r="2.6" fill="#fcd34d" />
-    </svg>
-  );
+  return <img src="/logo.svg" alt="" width="38" height="38" />;
+}
+
+/** Initiales affichées dans l'avatar du profil. */
+function initials(user) {
+  const src = (user?.full_name || user?.email || "?").trim();
+  const parts = src.split(/[\s@._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "?";
 }
 
 function Item({ to, icon: Icon, color, children, end, count }) {
@@ -73,7 +69,7 @@ export default function Layout({ space }) {
       <aside className={`side${open ? " open" : ""}`} aria-label="Navigation principale">
         <div className="brand">
           <Logo />
-          <div><strong>SecureAccess</strong><small>Protection des connexions</small></div>
+          <div><strong>Secure<em>Access</em></strong><small>Protection des connexions</small></div>
         </div>
         <div className="space-tag">
           {console_ ? (isAdmin ? "Console d'administration" : "Console (lecture seule)") : "Mon espace sécurité"}
@@ -111,15 +107,24 @@ export default function Layout({ space }) {
           <Item to={`${base}/compte`} icon={UserRound} color="c-violet">Mon compte</Item>
         </nav>
         <div className="side-foot">
-          <div className="who" title={user?.email}>{user?.full_name || user?.email}</div>
-          <div className="role">{ROLES[user?.role]}{user?.profile_type_label ? `, ${user.profile_type_label.toLowerCase()}` : ""}</div>
-          <button className="btn ghost sm" onClick={() => logout()}><LogOut size={15} /> Se déconnecter</button>
+          <div className="profile-card">
+            <NavLink to={`${base}/compte`} className="avatar" aria-label="Mon profil">{initials(user)}</NavLink>
+            <NavLink to={`${base}/compte`} className="meta" title={user?.email}>
+              <div className="who">{user?.full_name || user?.email}</div>
+              <div className="role">{ROLES[user?.role]}{user?.profile_type_label ? `, ${user.profile_type_label.toLowerCase()}` : ""}</div>
+            </NavLink>
+            <button className="icon-btn" onClick={() => logout()} aria-label="Se déconnecter" title="Se déconnecter"><LogOut size={18} /></button>
+          </div>
+          <div className="side-links">
+            <NavLink to={`${base}/compte`}><Settings size={14} /> Paramètres</NavLink>
+            <button className="logout" onClick={() => logout()}><LogOut size={14} /> Déconnexion</button>
+          </div>
         </div>
       </aside>
       <div className="main">
         <div className="topbar">
           <button className="btn sm" onClick={() => setOpen(!open)} aria-label="Ouvrir le menu"><Menu size={16} /></button>
-          <strong>SecureAccess</strong>
+          <Logo /><strong>SecureAccess</strong>
         </div>
         <main className="content"><Outlet /></main>
       </div>

@@ -21,12 +21,19 @@ export function AuthShell({ children }) {
   return (
     <div className="login">
       <section className="login-art">
+        <div className="login-brand">
+          <img src="/logo.svg" alt="" width="44" height="44" />
+          <strong>Secure<em>Access</em></strong>
+        </div>
         <div>
           <h1>Chaque connexion reçoit un score de risque.</h1>
           <p>
             SecureAccess compare chaque tentative de connexion aux habitudes du compte : appareil, lieu, horaire,
             échecs récents. Les connexions anormales deviennent des alertes à traiter.
           </p>
+          <div className="login-badges">
+            <span>Analyse en temps réel</span><span>Double authentification</span><span>Alertes instantanées</span>
+          </div>
         </div>
         <div className="stream" aria-hidden="true">
           {SAMPLE.map((r, i) => (
@@ -260,6 +267,7 @@ export default function Login() {
     <AuthShell>
       <form onSubmit={submit}>
         <div>
+          <div className="login-lock"><ShieldCheck size={26} /></div>
           <h2>Se connecter</h2>
           <p className="muted" style={{ marginTop: 6 }}>Utilisez l'adresse e-mail de votre compte.</p>
         </div>
